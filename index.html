@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Accueil Pierre</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: url('lune.jpg') no-repeat center center fixed;
+      background-size: cover;
+      font-family: Arial, sans-serif;
+      color: white;
+      text-align: center;
+    }
+    .container {
+      margin-top: 100px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+    }
+    .time { font-size: 3em; margin: 20px 0; }
+    .quote { font-style: italic; margin: 20px 0; }
+    #weather { margin-top: 20px; font-size: 1.2em; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Bienvenue Pierre 🌙</h1>
+    <div class="time" id="time">--:--</div>
+    <div class="quote" id="quote"></div>
+    <div id="weather">Chargement météo...</div>
+  </main>
+
+  <script>
+    // Horloge
+    function updateTime() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('time').textContent = h + ":" + m;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // Citation du jour
+    const quotes = [
+      "Chaque jour est une nouvelle lune.",
+      "La brume cache, mais la lumière révèle.",
+      "Même dans l’ombre, la beauté persiste.",
+      "Sous la lune rouge, tout devient mystère.",
+      "Chaque souffle est une promesse d’aube.",
+      "La patience est la clé des étoiles."
+    ];
+    document.getElementById('quote').textContent =
+      quotes[new Date().getDate() % quotes.length];
+
+    // Météo Clermont-Ferrand
+    fetch("https://api.open-meteo.com/v1/forecast?latitude=45.7772&longitude=3.0870&current_weather=true")
+      .then(r => r.json())
+      .then(data => {
+        const w = data.current_weather;
+        const map = {
+          0: "Ciel clair", 1: "Principalement clair", 2: "Partiellement nuageux",
+          3: "Couvert", 61: "Pluie légère", 63: "Pluie modérée", 65: "Pluie forte",
+          71: "Neige légère", 73: "Neige modérée", 75: "Neige forte"
+        };
+        const condition = map[w.weathercode] || ("Code météo " + w.weathercode);
+        document.getElementById("weather").textContent =
+          `Clermont-Ferrand : ${Math.round(w.temperature)}°C • ${condition}`;
+      })
+      .catch(() => {
+        document.getElementById("weather").textContent =
+          "Impossible de charger la météo.";
+      });
+  </script>
+</body>
+</html>
+
